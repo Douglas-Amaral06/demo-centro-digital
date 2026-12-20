@@ -57,7 +57,7 @@ h1,h2,h3,h4{font-family:var(--head);line-height:1.15;letter-spacing:-.01em}
 .err{background:#fde6f1;color:var(--red);border-radius:8px;padding:10px 12px;font-size:14px;font-weight:600}
 .demo-hint{font-size:13px;color:var(--muted);background:var(--paper);border:1px dashed var(--line);border-radius:8px;padding:9px 12px;text-align:center}
 .back-site{font-size:13px;color:var(--blue);font-weight:600;text-align:center}
-@media(max-width:820px){.login{grid-template-columns:1fr}.login-art{min-height:200px;padding:24px}.login-copy img{display:none}.s2,.s3,.s4,.login-art::after{display:none}.s1{width:360px;height:360px;right:-140px;top:-160px}}
+@media(max-width:820px){.login{grid-template-columns:1fr}.login-art{min-height:200px;padding:24px}.login-copy img{display:none}.s2,.s3,.s4,.login-art::after{display:none}.s1{width:300px;height:300px;right:-150px;top:-170px}}
 
 /* campos */
 .fld{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700}
