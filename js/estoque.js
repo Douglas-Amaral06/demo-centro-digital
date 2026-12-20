@@ -14,11 +14,11 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast("Sem espaço no navegador para salvar. Use fotos menores."); } }
   };
-  const K_ITEMS = "cd_inv_items_v2", K_MOVS = "cd_inv_movs_v2", K_SESS = "cd_inv_sess2", K_USERS = "cd_inv_users_v1", K_LOCK = "cd_inv_lock";
+  const K_ITEMS = "cd_inv_items_v3", K_MOVS = "cd_inv_movs_v3", K_SESS = "cd_inv_sess2", K_USERS = "cd_inv_users_v1", K_LOCK = "cd_inv_lock";
 
   function seedItems() {
     const base = Date.now() - 9 * 864e5;
-    return window.INV_SEED.map((r, i) => ({ id: r[0], cat: r[1], nome: r[2], marca: r[3], modelo: r[4], un: r[5], qtd: r[6], min: r[7], local: r[8], desc: r[9], codigo: r[10], obs: "", foto: `assets/itens/${r[0]}.svg`, upd: base + i * 36e5, por: "Importação" }));
+    return window.INV_SEED.map((r, i) => ({ id: r[0], cat: r[1], nome: r[2], marca: r[3], modelo: r[4], un: r[5], qtd: r[6], min: r[7], local: r[8], desc: r[9], codigo: r[10], obs: "", foto: (window.INV_FOTOS || []).includes(r[0]) ? `assets/fotos/${r[0]}.jpg` : `assets/itens/${r[0]}.svg`, upd: base + i * 36e5, por: "Importação" }));
   }
   function seedMovs(items) {
     const now = Date.now(), m = [];
@@ -147,6 +147,7 @@
           <button class="btn primary block" type="submit">Entrar</button>
           <p class="demo-hint">Acesso de demonstração: usuário <b>Teste</b>, senha <b>Teste@123</b></p>
           <a class="back-site" href="index.html">Voltar ao site da gráfica</a>
+          <a class="back-site muted" href="creditos.html">Créditos das fotos</a>
         </form>
       </section>
     </div>`;
@@ -193,7 +194,8 @@
       </div>
       <div class="cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     </header>
-    <main class="page" id="page"></main>`;
+    <main class="page" id="page"></main>
+    <footer class="foot"><span>Demonstração com dados de exemplo.</span><a href="creditos.html">Créditos das fotos</a></footer>`;
     $("#logout").onclick = () => { sessionStorage.removeItem(K_SESS); st.user = null; stopCam(); closeModal(); history.replaceState(null, "", location.pathname); login(); };
     $("#meBtn").onclick = minhaConta;
   }

@@ -50,3 +50,6 @@ window.INV_SEED = [
   [1701, "brindes", "Caneta plástica azul", "Brindes Max", "Caneta clic", "Unidade", 300, 100, "Armário A5", "Para gravação ou tampografia.", "7891000170025"],
   [1702, "brindes", "Ecobag de algodão cru", "Têxtil Sul", "Ecobag 35x40", "Unidade", 0, 20, "Armário A5", "Silk ou transfer.", "7891000170032"]
 ];
+
+// Itens com foto real (licença livre, créditos em creditos.html). Os demais usam ilustração.
+window.INV_FOTOS = [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1100, 1101, 1102, 1103, 1200, 1201, 1202, 1203, 1204, 1301, 1302, 1303, 1304, 1400, 1401, 1402, 1500, 1501, 1502, 1503, 1600, 1601, 1602, 1700, 1701, 1702];
