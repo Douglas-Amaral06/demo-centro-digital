@@ -300,3 +300,8 @@ button.av{border:0;cursor:pointer}
   .table.users .tr>:nth-child(1){grid-area:a;display:grid}.table.users .tr>:nth-child(2){grid-area:n;display:block}.table.users .tr>:nth-child(3){grid-area:l;display:block;color:var(--muted)}.table.users .tr>:nth-child(4){grid-area:p;display:block}.table.users .tr>:nth-child(7){grid-area:s;display:flex}
 }
 @media(max-width:700px){.perfis,.g2{grid-template-columns:1fr}}
+
+.cat-imgs{display:flex;gap:6px;width:100%;height:100%;padding:8px;background:#f4f3ef}
+.cat-imgs img{flex:1;min-width:0;height:100%;object-fit:contain;border-radius:8px;background:#fff}
+.cat-art{height:130px}
+.cat-art{overflow:hidden}.cat-imgs{position:absolute;inset:0}

@@ -254,7 +254,7 @@
         <div class="cats">${window.INV_CATS.map(c => {
           const its = st.items.filter(i => i.cat === c.id), un = its.reduce((s, i) => s + Math.max(0, i.qtd), 0), al = its.filter(i => i.qtd <= 0 || low(i)).length;
           return `<a class="cat" href="#estoque/${c.id}">
-            <span class="cat-art" style="--c:${c.cor}">${ic(c.icon)}<em>${its.length} ${its.length === 1 ? "item" : "itens"}</em></span>
+            <span class="cat-art" style="--c:${c.cor}">${its.some(i => i.foto) ? `<span class="cat-imgs">${its.filter(i => i.foto).slice(0, 3).map(i => `<img src="${i.foto}" alt="">`).join("")}</span>` : ic(c.icon)}<em>${its.length} ${its.length === 1 ? "item" : "itens"}</em></span>
             <span class="cat-b"><small>Catálogo</small><strong>${esc(c.nome)}</strong><span class="cat-l">${its.slice(0, 3).map(i => esc(i.nome)).join(" · ")}</span>
             <span class="cat-f"><span>${num(un)} un. disponíveis</span>${al ? `<span class="pill yellow">${al} em alerta</span>` : `<span class="pill green soft">Em dia</span>`}</span></span>
             <span class="btn primary sm block">Ver itens</span></a>`;
