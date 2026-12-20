@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gráfica Centro Digital | Demonstração</title>
+<meta name="description" content="Cardápio digital com pedido no WhatsApp, painel de preços e catálogo de produtos com orçamento.">
+<meta name="theme-color" content="#0e1014">
+<link rel="icon" href="assets/mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a href="#inicio" class="brand" aria-label="Gráfica Centro Digital">
+      <img src="assets/logo.png" alt="Gráfica Centro Digital" width="68" height="48">
+      <span class="brand-txt"><strong>Centro Digital</strong><small>Soluções digitais</small></span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#inicio" data-v="inicio">Início</a>
+      <a href="#cardapio" data-v="cardapio">Cardápio</a>
+      <a href="#pedido" data-v="pedido">Pedido</a>
+      <a href="#painel" data-v="painel">Painel</a>
+      <a href="#grafica" data-v="grafica">Catálogo</a>
+    </nav>
+  </div>
+  <div class="cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+</header>
+
+<main id="app"></main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <img src="assets/logo.png" alt="" width="57" height="40">
+    <p>Demonstração para a Gráfica Centro Digital. Pizzaria, pedidos e números são fictícios.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
