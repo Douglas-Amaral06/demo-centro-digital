@@ -184,7 +184,7 @@
     <header class="top">
       <div class="top-in">
         <a class="brand" href="#estoque"><img src="assets/logo.png" alt="Gráfica Centro Digital" width="40" height="40"><span class="sep"></span><span class="bt">Inventário<br>de Estoque</span></a>
-        <nav class="menu" id="menu">${NAV.map(([k, l]) => `<a href="#${k}" data-k="${k}">${l}</a>`).join("")}</nav>
+        <nav class="menu" id="menu">${NAV.map(([k, l]) => `<a href="#${k}" data-k="${k}">${l}</a>`).join("")}<a href="index.html#painel/pedidos">Pedidos</a><a href="index.html#painel/agenda">Agenda</a>${isAdmin() ? `<a href="index.html#painel/precos">Preços</a>` : ""}</nav>
         <div class="me">
           <a class="site" href="index.html">Site da gráfica</a>
           <button class="av" id="meBtn" title="Minha conta: ${esc(st.user.nome)}">${esc(st.user.nome[0].toUpperCase())}</button>

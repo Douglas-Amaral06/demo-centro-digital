@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gráfica Centro Digital | Demonstração</title>
-<meta name="description" content="Catálogo com preço por quantidade, orçamento no WhatsApp e painel de pedidos da gráfica.">
+<title>Gráfica Centro Digital | Impressos e comunicação visual</title>
+<meta name="description" content="Cartão de visita, panfleto, cardápio, adesivo, banner e comunicação visual. Monte seu pedido e envie pelo WhatsApp.">
 <meta name="theme-color" content="#0b0b0d">
 <link rel="icon" href="assets/mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body>
 
@@ -18,14 +18,12 @@
   <div class="wrap bar-in">
     <a href="#inicio" class="brand" aria-label="Gráfica Centro Digital">
       <img src="assets/logo.png" alt="Gráfica Centro Digital" width="48" height="48">
-      <span class="brand-txt"><strong>Gráfica Centro Digital</strong><small>Soluções digitais</small></span>
+      <span class="brand-txt"><strong>Gráfica Centro Digital</strong><small>Gráfica e comunicação visual</small></span>
     </a>
     <nav class="nav" id="nav">
       <a href="#inicio" data-v="inicio">Início</a>
       <a href="#catalogo" data-v="catalogo">Catálogo</a>
-      <a href="#orcamento" data-v="orcamento">Orçamento <span class="nbadge" id="navCount" hidden>0</span></a>
-      <a href="#painel" data-v="painel">Painel</a>
-      <a href="estoque.html">Estoque</a>
+      <a href="#carrinho" data-v="carrinho">Carrinho <span class="nbadge" id="navCount" hidden>0</span></a>
     </nav>
   </div>
   <div class="cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -35,14 +33,21 @@
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <img src="assets/logo.png" alt="" width="40" height="40">
-    <p>Demonstração para a Gráfica Centro Digital. Preços, clientes e pedidos são exemplos.</p>
+    <img src="assets/logo.png" alt="" width="44" height="44">
+    <div class="foot-t">
+      <strong>Gráfica Centro Digital</strong>
+      <p>Tudo em gráfica e comunicação visual. Pedidos e orçamentos pelo WhatsApp (11) 98824-0332.</p>
+      <p class="foot-s">Preços de referência. O valor final é confirmado no orçamento.</p>
+    </div>
+    <a class="foot-adm" href="estoque.html">Área da gráfica</a>
   </div>
 </footer>
 
+<a href="#carrinho" class="cartbar" id="cartBar" hidden></a>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/data.js?v=5"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/data.js?v=12"></script>
+<script src="js/app.js?v=12"></script>
 </body>
 </html>
