@@ -51,5 +51,6 @@ window.INV_SEED = [
   [1702, "brindes", "Ecobag de algodão cru", "Têxtil Sul", "Ecobag 35x40", "Unidade", 0, 20, "Armário A5", "Silk ou transfer.", "7891000170032"]
 ];
 
-// Itens com foto real (licença livre, créditos em creditos.html). Os demais usam ilustração.
-window.INV_FOTOS = [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1100, 1101, 1102, 1103, 1200, 1201, 1202, 1203, 1204, 1301, 1302, 1303, 1304, 1400, 1401, 1402, 1500, 1501, 1502, 1503, 1600, 1601, 1602, 1700, 1701, 1702];
+// Itens com foto real de licença livre. Os demais usam ilustração.
+window.INV_FOTOS = [1000, 1001, 1002, 1003, 1005, 1200, 1201, 1202, 1203, 1204, 1301, 1302, 1303, 1400, 1401, 1402, 1500, 1600, 1601, 1700, 1701];
+window.INV_CREDITOS = {"1000": "Sage Ross (WMF) · CC BY-SA 3.0", "1002": "Sage Ross (WMF) · CC BY-SA 3.0", "1005": "ThrasherDave · CC BY-SA 2.0", "1200": "FairToner · CC BY-SA 4.0", "1201": "Raimond Spekking · CC BY-SA 4.0", "1202": "Raimond Spekking · CC BY-SA 4.0", "1203": "Raimond Spekking · CC BY-SA 4.0", "1204": "Daniel Díez Sanquirce · CC BY-SA 3.0", "1301": "Sachinkothari123 · CC BY-SA 4.0", "1302": "Sachinkothari123 · CC BY-SA 4.0", "1400": "Phoenix7777 · CC BY-SA 4.0", "1401": "Matt Engler · CC BY-SA 4.0", "1402": "Roman Eisele · CC BY-SA 4.0", "1500": "Kenneth  Allen · CC BY-SA 2.0", "1600": "MrBeastRapper · CC BY-SA 4.0", "1700": "Ethan8808 · CC BY-SA 4.0", "1701": "Augustus Binu : flickr · CC BY-SA 3.0"};

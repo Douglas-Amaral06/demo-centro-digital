@@ -14,7 +14,7 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast("Sem espaço no navegador para salvar. Use fotos menores."); } }
   };
-  const K_ITEMS = "cd_inv_items_v3", K_MOVS = "cd_inv_movs_v3", K_SESS = "cd_inv_sess2", K_USERS = "cd_inv_users_v1", K_LOCK = "cd_inv_lock";
+  const K_ITEMS = "cd_inv_items_v4", K_MOVS = "cd_inv_movs_v4", K_SESS = "cd_inv_sess2", K_USERS = "cd_inv_users_v1", K_LOCK = "cd_inv_lock";
 
   function seedItems() {
     const base = Date.now() - 9 * 864e5;
@@ -147,7 +147,6 @@
           <button class="btn primary block" type="submit">Entrar</button>
           <p class="demo-hint">Acesso de demonstração: usuário <b>Teste</b>, senha <b>Teste@123</b></p>
           <a class="back-site" href="index.html">Voltar ao site da gráfica</a>
-          <a class="back-site muted" href="creditos.html">Créditos das fotos</a>
         </form>
       </section>
     </div>`;
@@ -194,8 +193,7 @@
       </div>
       <div class="cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     </header>
-    <main class="page" id="page"></main>
-    <footer class="foot"><span>Demonstração com dados de exemplo.</span><a href="creditos.html">Créditos das fotos</a></footer>`;
+    <main class="page" id="page"></main>`;
     $("#logout").onclick = () => { sessionStorage.removeItem(K_SESS); st.user = null; stopCam(); closeModal(); history.replaceState(null, "", location.pathname); login(); };
     $("#meBtn").onclick = minhaConta;
   }
@@ -287,7 +285,7 @@
     const m = modal(`
       <div class="m-h"><h2>${esc(it.nome)}</h2><button class="x" data-close aria-label="Fechar">${ic("close")}</button></div>
       <div class="m-b det">
-        <div class="det-l">${thumb(it, true)}
+        <div class="det-l">${thumb(it, true)}${it.foto && it.foto.includes("assets/fotos/") && (window.INV_CREDITOS || {})[it.id] ? `<small class="cred">Foto: ${esc(window.INV_CREDITOS[it.id])}</small>` : ""}
           <dl>
             <dt>ID</dt><dd>${it.id}</dd><dt>Marca</dt><dd>${esc(it.marca) || "Não informada"}</dd>
             <dt>Modelo</dt><dd>${esc(it.modelo)}</dd><dt>Local</dt><dd>${esc(it.local) || "Não informado"}</dd>
