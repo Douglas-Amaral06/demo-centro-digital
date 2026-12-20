@@ -1,16 +1,16 @@
 :root{
-  --ink:#0e1014;
+  --ink:#0b0b0d;
   --ink-2:#1b1e25;
   --paper:#f6f4ef;
   --white:#ffffff;
   --line:#e2ded4;
   --muted:#6b6f78;
-  --blue:#1f5fd1;
-  --blue-d:#174aa6;
-  --magenta:#d1287a;
-  --yellow:#f2b705;
-  --green:#3a9a3e;
-  --orange:#e8681a;
+  --blue:#1a6cf0;
+  --blue-d:#1156c8;
+  --magenta:#e6197e;
+  --yellow:#ffbe0b;
+  --green:#21a845;
+  --orange:#ff7a1a;
   --wa:#1f8f4e;
   --pizza:#a3261c;
   --cream:#fbf7f0;
@@ -41,7 +41,7 @@ h1,h2,h3,h4{font-family:var(--head);line-height:1.12;letter-spacing:-.01em}
 .nav a{padding:10px 14px;font-size:15px;font-weight:600;color:#b9bec8;border-bottom:2px solid transparent;white-space:nowrap}
 .nav a:hover{color:#fff}
 .nav a.on{color:#fff;border-bottom-color:var(--yellow)}
-.cmyk{display:grid;grid-template-columns:repeat(5,1fr);height:4px}
+.cmyk{display:grid;grid-template-columns:repeat(5,1fr);height:4px;background:linear-gradient(90deg,#e6197e,#ff7a1a,#ffbe0b,#21a845,#1a6cf0,#7b3fe4)}.cmyk i{display:none}
 .cmyk i:nth-child(1){background:var(--blue)}
 .cmyk i:nth-child(2){background:var(--magenta)}
 .cmyk i:nth-child(3){background:var(--yellow)}

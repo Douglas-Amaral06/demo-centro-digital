@@ -2,14 +2,14 @@
 window.INV_ACESSO = { usuario: "Teste", senha: "Teste@123", nome: "Usuário Teste" };
 
 window.INV_CATS = [
-  { id: "papeis", nome: "Papéis", cor: "#1f5fd1", icon: "paper" },
-  { id: "lonas", nome: "Lonas e vinis", cor: "#d1287a", icon: "roll" },
-  { id: "tintas", nome: "Tintas e toner", cor: "#f2b705", icon: "drop" },
-  { id: "acabamento", nome: "Acabamento", cor: "#3a9a3e", icon: "cut" },
-  { id: "placas", nome: "Placas e chapas", cor: "#e8681a", icon: "board" },
-  { id: "displays", nome: "Banners e displays", cor: "#0e1014", icon: "flag" },
-  { id: "expedicao", nome: "Embalagem e expedição", cor: "#7a5a2e", icon: "box" },
-  { id: "brindes", nome: "Brindes personalizáveis", cor: "#5b3fb5", icon: "gift" }
+  { id: "papeis", nome: "Papéis", cor: "#1a6cf0", icon: "paper" },
+  { id: "lonas", nome: "Lonas e vinis", cor: "#e6197e", icon: "roll" },
+  { id: "tintas", nome: "Tintas e toner", cor: "#e0a400", icon: "drop" },
+  { id: "acabamento", nome: "Acabamento", cor: "#21a845", icon: "cut" },
+  { id: "placas", nome: "Placas e chapas", cor: "#ff7a1a", icon: "board" },
+  { id: "displays", nome: "Banners e displays", cor: "#0b0b0d", icon: "flag" },
+  { id: "expedicao", nome: "Embalagem e expedição", cor: "#0e8fd6", icon: "box" },
+  { id: "brindes", nome: "Brindes personalizáveis", cor: "#7b3fe4", icon: "gift" }
 ];
 
 // [id, cat, nome, marca, modelo, un, qtd, min, local, descricao, codigo]

@@ -14,11 +14,11 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast("Sem espaço no navegador para salvar. Use fotos menores."); } }
   };
-  const K_ITEMS = "cd_inv_items_v1", K_MOVS = "cd_inv_movs_v1", K_SESS = "cd_inv_sess";
+  const K_ITEMS = "cd_inv_items_v2", K_MOVS = "cd_inv_movs_v2", K_SESS = "cd_inv_sess2", K_USERS = "cd_inv_users_v1", K_LOCK = "cd_inv_lock";
 
   function seedItems() {
     const base = Date.now() - 9 * 864e5;
-    return window.INV_SEED.map((r, i) => ({ id: r[0], cat: r[1], nome: r[2], marca: r[3], modelo: r[4], un: r[5], qtd: r[6], min: r[7], local: r[8], desc: r[9], codigo: r[10], obs: "", foto: null, upd: base + i * 36e5, por: "Importação" }));
+    return window.INV_SEED.map((r, i) => ({ id: r[0], cat: r[1], nome: r[2], marca: r[3], modelo: r[4], un: r[5], qtd: r[6], min: r[7], local: r[8], desc: r[9], codigo: r[10], obs: "", foto: `assets/itens/${r[0]}.svg`, upd: base + i * 36e5, por: "Importação" }));
   }
   function seedMovs(items) {
     const now = Date.now(), m = [];
@@ -35,8 +35,34 @@
   const st = {
     items: store.get(K_ITEMS, null),
     movs: store.get(K_MOVS, null),
-    user: (() => { try { return JSON.parse(sessionStorage.getItem(K_SESS)); } catch (e) { return null; } })()
+    users: store.get(K_USERS, []),
+    user: null
   };
+  const saveUsers = () => store.set(K_USERS, st.users);
+
+  /* usuários: a senha fica guardada só como hash SHA-256, nunca em texto */
+  async function hashSenha(login, senha) {
+    const data = new TextEncoder().encode(`cd-inv:${login.trim().toLowerCase()}:${senha}`);
+    if (window.crypto && crypto.subtle) {
+      const h = await crypto.subtle.digest("SHA-256", data);
+      return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    let x = 5381; for (const b of data) x = ((x << 5) + x + b) >>> 0; return "djb2-" + x.toString(16);
+  }
+  async function ensureUsers() {
+    if (st.users.length) return;
+    const A = window.INV_ACESSO;
+    st.users = [{ id: 1, nome: A.nome, login: A.usuario, hash: await hashSenha(A.usuario, A.senha), perfil: "admin", ativo: true, criado: Date.now(), ultimo: null }];
+    saveUsers();
+  }
+  const isAdmin = () => st.user && st.user.perfil === "admin";
+  const senhaFraca = p => p.length < 8 || !/[a-zA-Z]/.test(p) || !/\d/.test(p);
+  function sessao() {
+    try {
+      const sid = JSON.parse(sessionStorage.getItem(K_SESS));
+      return (sid && st.users.find(x => x.id === sid.id && x.ativo)) || null;
+    } catch (e) { return null; }
+  }
   if (!st.items) { st.items = seedItems(); st.movs = seedMovs(st.items); }
   if (!st.movs) st.movs = [];
   const save = () => { store.set(K_ITEMS, st.items); store.set(K_MOVS, st.movs); };
@@ -106,7 +132,7 @@
         <span class="sh s1"></span><span class="sh s2"></span><span class="sh s3"></span><span class="sh s4"></span>
         <div class="login-copy">
           <img src="assets/logo.png" alt="" width="72" height="72">
-          <h2>Inventário de Estoque</h2>
+          <h2>Inventário de <span>Estoque</span></h2>
           <p>Papel, lona, tinta e acabamento da gráfica sob controle. Entradas, saídas e alertas de reposição em um só lugar.</p>
         </div>
       </section>
@@ -125,24 +151,35 @@
       </section>
     </div>`;
     const f = $("#lf"); f.u.focus();
-    f.addEventListener("submit", e => {
+    const er = $("#lerr");
+    const fail = msg => { er.textContent = msg; er.hidden = false; f.p.value = ""; f.p.focus(); };
+    f.addEventListener("submit", async e => {
       e.preventDefault();
-      const A = window.INV_ACESSO;
-      if (f.u.value.trim().toLowerCase() === A.usuario.toLowerCase() && f.p.value === A.senha) {
-        st.user = { nome: A.nome, login: A.usuario };
-        sessionStorage.setItem(K_SESS, JSON.stringify(st.user));
-        if (!location.hash) location.hash = "#estoque";
-        boot();
-      } else {
-        const er = $("#lerr"); er.textContent = "Usuário ou senha inválidos."; er.hidden = false; f.p.value = ""; f.p.focus();
+      const lock = store.get(K_LOCK, { n: 0, ate: 0 });
+      if (lock.ate > Date.now()) return fail(`Muitas tentativas. Tente de novo em ${Math.ceil((lock.ate - Date.now()) / 1000)} segundos.`);
+      const login = f.u.value.trim(), u = st.users.find(x => x.login.toLowerCase() === login.toLowerCase());
+      const ok = u && u.hash === await hashSenha(login, f.p.value);
+      if (ok && !u.ativo) return fail("Este usuário está desativado. Fale com o administrador.");
+      if (!ok) {
+        lock.n++; if (lock.n >= 5) { lock.ate = Date.now() + 60000; lock.n = 0; }
+        store.set(K_LOCK, lock);
+        return fail("Usuário ou senha inválidos.");
       }
+      store.set(K_LOCK, { n: 0, ate: 0 });
+      u.ultimo = Date.now(); saveUsers();
+      st.user = u;
+      sessionStorage.setItem(K_SESS, JSON.stringify({ id: u.id }));
+      if (!location.hash) location.hash = "#estoque";
+      boot();
     });
   }
 
   /* ---------- casca ---------- */
-  const NAV = [["estoque", "Estoque"], ["cadastro", "Cadastro"], ["lote", "Entrada/Saída"], ["scanner", "Scanner"], ["historico", "Histórico"]];
+  const NAV_ALL = [["estoque", "Estoque"], ["cadastro", "Cadastro", 1], ["lote", "Entrada/Saída"], ["scanner", "Scanner"], ["historico", "Histórico"], ["usuarios", "Usuários", 1]];
+  let NAV = NAV_ALL;
   function shell() {
     document.body.className = "";
+    NAV = NAV_ALL.filter(n => !n[2] || isAdmin());
     $("#root").innerHTML = `
     <header class="top">
       <div class="top-in">
@@ -150,14 +187,15 @@
         <nav class="menu" id="menu">${NAV.map(([k, l]) => `<a href="#${k}" data-k="${k}">${l}</a>`).join("")}</nav>
         <div class="me">
           <a class="site" href="index.html">Site da gráfica</a>
-          <span class="av" title="${esc(st.user.nome)}">${esc(st.user.nome[0])}</span>
+          <button class="av" id="meBtn" title="Minha conta: ${esc(st.user.nome)}">${esc(st.user.nome[0].toUpperCase())}</button>
           <button class="out" id="logout" title="Sair">${ic("out")}<span>Sair</span></button>
         </div>
       </div>
       <div class="cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     </header>
     <main class="page" id="page"></main>`;
-    $("#logout").onclick = () => { sessionStorage.removeItem(K_SESS); st.user = null; stopCam(); location.hash = ""; login(); };
+    $("#logout").onclick = () => { sessionStorage.removeItem(K_SESS); st.user = null; stopCam(); closeModal(); history.replaceState(null, "", location.pathname); login(); };
+    $("#meBtn").onclick = minhaConta;
   }
 
   /* ---------- modal ---------- */
@@ -630,10 +668,103 @@
     };
   }
 
+  /* ---------- 6. usuários ---------- */
+  const PERFIL = { admin: ["Administrador", "Acesso total: cadastro de itens, usuários e movimentações."], operador: ["Operador", "Retira, adiciona, usa o scanner e vê o histórico. Não cadastra itens nem usuários."] };
+  function vUsuarios(page) {
+    page.innerHTML = `
+      <div class="ph-head"><div><div class="eyebrow">Gráfica Centro Digital</div><h1>Usuários</h1><p class="muted">Crie o acesso de cada pessoa da equipe e escolha o que ela pode fazer. Cada movimentação fica registrada com o nome de quem fez.</p></div>
+        <div class="acts"><button class="btn primary" id="nu">${ic("plus")} Novo usuário</button></div></div>
+      <div class="perfis">${Object.keys(PERFIL).map(k => `<div class="perfil"><span class="pill ${k === "admin" ? "" : "gray"}">${PERFIL[k][0]}</span><p class="muted sm">${PERFIL[k][1]}</p></div>`).join("")}</div>
+      <div class="table users" id="ul"></div>`;
+    function draw() {
+      $("#ul", page).innerHTML = `<div class="tr th"><span></span><span>Nome</span><span>Usuário</span><span>Perfil</span><span>Situação</span><span>Último acesso</span><span></span></div>
+        ${st.users.map(u => `<div class="tr ${u.ativo ? "" : "off"}"><span class="av sm">${esc(u.nome[0].toUpperCase())}</span><span><b>${esc(u.nome)}</b>${u.id === st.user.id ? `<small>Você</small>` : ""}</span><span>${esc(u.login)}</span>
+          <span><span class="pill ${u.perfil === "admin" ? "" : "gray"} soft">${PERFIL[u.perfil][0]}</span></span><span>${u.ativo ? `<span class="pill green soft">Ativo</span>` : `<span class="pill gray soft">Desativado</span>`}</span>
+          <span class="muted">${u.ultimo ? dt(u.ultimo) : "Nunca entrou"}</span><span class="ra"><button class="btn line xs" data-eu="${u.id}">Editar</button></span></div>`).join("")}`;
+    }
+    draw();
+    $("#nu", page).onclick = () => editUser(null, draw);
+    $("#ul", page).addEventListener("click", e => { const b = e.target.closest("[data-eu]"); if (b) editUser(Number(b.dataset.eu), draw); });
+  }
+
+  function editUser(id, after) {
+    const novo = !id, u = novo ? { nome: "", login: "", perfil: "operador", ativo: true } : st.users.find(x => x.id === id), eu = !novo && u.id === st.user.id;
+    const m = modal(`
+      <div class="m-h"><h2>${novo ? "Novo usuário" : `Editar ${esc(u.nome)}`}</h2><button class="x" data-close aria-label="Fechar">${ic("close")}</button></div>
+      <form class="m-b form" id="uf" autocomplete="off">
+        <div class="err" id="uerr" hidden></div>
+        <label class="fld">Nome completo<input name="nome" value="${esc(u.nome)}" placeholder="Ex.: Ana Souza"></label>
+        <label class="fld">Usuário para entrar<input name="login" value="${esc(u.login)}" ${novo ? "" : "readonly"} autocapitalize="none" placeholder="Ex.: ana.souza"><small>${novo ? "Sem espaços. Não dá para mudar depois." : "O usuário não pode ser alterado."}</small></label>
+        <div class="g2">
+          <label class="fld">${novo ? "Senha" : "Nova senha (opcional)"}<input name="s1" type="password" autocomplete="new-password"><small>Mínimo de 8 caracteres, com letras e números.</small></label>
+          <label class="fld">Confirmar senha<input name="s2" type="password" autocomplete="new-password"></label>
+        </div>
+        <label class="fld">Perfil<select name="perfil" ${eu ? "disabled" : ""}>${Object.keys(PERFIL).map(k => `<option value="${k}" ${u.perfil === k ? "selected" : ""}>${PERFIL[k][0]}</option>`).join("")}</select><small id="pdesc">${PERFIL[u.perfil][1]}</small></label>
+        ${novo ? "" : `<label class="chk"><input type="checkbox" name="ativo" ${u.ativo ? "checked" : ""} ${eu ? "disabled" : ""}> Usuário ativo (pode entrar no sistema)</label>`}
+        ${eu ? `<p class="muted sm">Você não pode mudar o próprio perfil nem se desativar.</p>` : ""}
+      </form>
+      <div class="m-f">${!novo && !eu ? `<button class="btn line danger" id="udel" style="margin-right:auto">Excluir</button>` : ""}<button class="btn line" data-close>Cancelar</button><button class="btn primary" id="usave">${novo ? "Criar usuário" : "Salvar"}</button></div>`);
+    const f = $("#uf", m), er = $("#uerr", m);
+    const fail = t => { er.textContent = t; er.hidden = false; };
+    f.perfil.onchange = () => { $("#pdesc", m).textContent = PERFIL[f.perfil.value][1]; };
+    const admins = except => st.users.filter(x => x.perfil === "admin" && x.ativo && x.id !== except).length;
+    $("#usave", m).onclick = async () => {
+      const nome = f.nome.value.trim(), login = f.login.value.trim(), s1 = f.s1.value, s2 = f.s2.value;
+      if (!nome) return fail("Informe o nome.");
+      if (novo) {
+        if (!/^[a-zA-Z0-9._-]{3,30}$/.test(login)) return fail("Usuário inválido. Use de 3 a 30 letras, números, ponto, hífen ou sublinhado.");
+        if (st.users.some(x => x.login.toLowerCase() === login.toLowerCase())) return fail("Já existe um usuário com esse nome de acesso.");
+      }
+      if (novo || s1) {
+        if (senhaFraca(s1)) return fail("A senha precisa ter pelo menos 8 caracteres, com letras e números.");
+        if (s1 !== s2) return fail("As senhas não conferem.");
+      }
+      const perfil = eu ? u.perfil : f.perfil.value, ativo = novo || eu ? true : f.ativo.checked;
+      if (!novo && u.perfil === "admin" && (perfil !== "admin" || !ativo) && !admins(u.id)) return fail("O sistema precisa de pelo menos um administrador ativo.");
+      if (novo) {
+        st.users.push({ id: Math.max(0, ...st.users.map(x => x.id)) + 1, nome, login, hash: await hashSenha(login, s1), perfil, ativo: true, criado: Date.now(), ultimo: null });
+      } else {
+        Object.assign(u, { nome, perfil, ativo });
+        if (s1) u.hash = await hashSenha(u.login, s1);
+        if (eu) $("#meBtn").textContent = nome[0].toUpperCase();
+      }
+      saveUsers(); closeModal(); after(); toast(novo ? `Usuário ${login} criado` : "Usuário atualizado");
+    };
+    const del = $("#udel", m);
+    if (del) del.onclick = () => {
+      if (u.perfil === "admin" && !admins(u.id)) return fail("O sistema precisa de pelo menos um administrador ativo.");
+      if (del.dataset.c) { st.users = st.users.filter(x => x !== u); saveUsers(); closeModal(); after(); toast("Usuário excluído"); }
+      else { del.dataset.c = 1; del.textContent = "Confirmar exclusão"; del.classList.add("red"); del.classList.remove("line"); }
+    };
+  }
+
+  function minhaConta() {
+    const u = st.user;
+    const m = modal(`
+      <div class="m-h"><h2>Minha conta</h2><button class="x" data-close aria-label="Fechar">${ic("close")}</button></div>
+      <form class="m-b form" id="mf" autocomplete="off">
+        <p><b>${esc(u.nome)}</b><br><span class="muted">Usuário ${esc(u.login)} · ${PERFIL[u.perfil][0]}</span></p>
+        <div class="err" id="merr" hidden></div>
+        <label class="fld">Senha atual<input name="a" type="password" autocomplete="current-password"></label>
+        <div class="g2"><label class="fld">Nova senha<input name="s1" type="password" autocomplete="new-password"></label><label class="fld">Confirmar<input name="s2" type="password" autocomplete="new-password"></label></div>
+        <small class="muted">Mínimo de 8 caracteres, com letras e números.</small>
+      </form>
+      <div class="m-f"><button class="btn line" data-close>Fechar</button><button class="btn primary" id="msave">Trocar senha</button></div>`);
+    const f = $("#mf", m), er = $("#merr", m), fail = t => { er.textContent = t; er.hidden = false; };
+    $("#msave", m).onclick = async () => {
+      if (u.hash !== await hashSenha(u.login, f.a.value)) return fail("Senha atual incorreta.");
+      if (senhaFraca(f.s1.value)) return fail("A nova senha precisa ter pelo menos 8 caracteres, com letras e números.");
+      if (f.s1.value !== f.s2.value) return fail("As senhas não conferem.");
+      u.hash = await hashSenha(u.login, f.s1.value); saveUsers(); closeModal(); toast("Senha alterada");
+    };
+  }
+
   /* ---------- rotas ---------- */
   function route() {
+    const antes = st.user && st.user.perfil;
+    st.user = sessao();
     if (!st.user) return login();
-    if (!$("#page")) shell();
+    if (!$("#page") || antes !== st.user.perfil) shell();
     closeModal();
     const [k, sub] = (location.hash.slice(1) || "estoque").split("/");
     const key = NAV.some(n => n[0] === k) ? k : "estoque";
@@ -641,10 +772,11 @@
     $$("#menu a").forEach(a => a.classList.toggle("on", a.dataset.k === key));
     const page = $("#page");
     const fresh = page.cloneNode(false); page.replaceWith(fresh);
-    ({ estoque: p => vEstoque(p, sub && window.INV_CATS.some(c => c.id === sub) ? sub : null), cadastro: vCadastro, lote: vLote, scanner: vScanner, historico: vHistorico })[key](fresh);
+    ({ estoque: p => vEstoque(p, sub && window.INV_CATS.some(c => c.id === sub) ? sub : null), cadastro: vCadastro, lote: vLote, scanner: vScanner,
+    historico: vHistorico, usuarios: vUsuarios })[key](fresh);
     window.scrollTo(0, 0);
   }
   function boot() { shell(); route(); }
   window.addEventListener("hashchange", route);
-  route();
+  ensureUsers().then(route);
 })();
