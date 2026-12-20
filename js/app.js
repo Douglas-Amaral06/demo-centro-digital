@@ -245,6 +245,7 @@
 
   function estoque() {
     return `
+    <a class="btn primary" href="estoque.html" style="margin-bottom:14px">Abrir o sistema de inventário completo</a>
     <div class="panel">
       <div class="erow head"><span>Material</span><span>Em estoque</span><span>Mínimo</span><span>Movimentar</span></div>
       ${state.estoque.map(e => { const pct = Math.min(100, Math.round(e.qtd / (e.min * 2) * 100)), baixo = e.qtd <= e.min; return `
