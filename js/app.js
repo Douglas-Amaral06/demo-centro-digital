@@ -103,7 +103,7 @@
         </div>
       </div>
       <div class="showcase">
-        <img src="assets/logo.png" alt="Gráfica Centro Digital" width="320" height="226">
+        <img src="assets/logo.png" alt="Gráfica Centro Digital" width="300" height="300">
         <p>Impressão e versão digital no mesmo lugar.</p>
       </div>
     </div>
@@ -225,7 +225,7 @@
   views.grafica = () => `
   <section class="view"><div class="wrap">
     <div class="g-head">
-      <img src="assets/logo.png" alt="Gráfica Centro Digital" width="170" height="120">
+      <img src="assets/logo.png" alt="Gráfica Centro Digital" width="150" height="150">
       <div>
         <p class="eyebrow">Catálogo e orçamento</p>
         <h1>Gráfica Centro Digital</h1>
