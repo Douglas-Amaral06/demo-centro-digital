@@ -45,7 +45,43 @@ window.SEED = [
   { id: "cavalete", cat: "Comunicação visual", nome: "Cavalete", art: "easel", on: true,
     desc: "Estrutura dobrável com lona dupla face.",
     acab: ["60x90 cm", "80x120 cm"],
-    faixas: [[1, 219.9], [2, 419.9]] }
+    faixas: [[1, 219.9], [2, 419.9]] },
+  { id: "comvisual", cat: "Comunicação visual", nome: "Comunicação visual sob medida", art: "facade", on: true, consulta: true, destaque: "Sob consulta",
+    desc: "Fachada, placa em ACM, letreiro, adesivação de vitrine e de veículo. Medimos e orçamos.",
+    acab: ["Fachada / letreiro", "Placa em ACM", "Adesivação de vitrine", "Adesivação de veículo", "Lona sob medida"],
+    faixas: [[1, 0]] },
+  { id: "geral", cat: "Tudo em gráfica", nome: "Outro impresso", art: "box", on: true, consulta: true, destaque: "Sob consulta",
+    desc: "Tag, etiqueta, envelope, pasta, bloco, talão, convite, caixa. Conte o que precisa.",
+    acab: ["Tag / etiqueta", "Bloco / talão", "Envelope / pasta", "Convite", "Embalagem", "Outro"],
+    faixas: [[1, 0]] }
+];
+
+/* Estoque de materiais: qtd atual, mínimo e unidade */
+window.ESTOQUE_SEED = [
+  { id: "couche300", nome: "Couché 300g (SRA3)", un: "folhas", qtd: 1800, min: 500 },
+  { id: "couche115", nome: "Couché 115g (SRA3)", un: "folhas", qtd: 320, min: 1000 },
+  { id: "lona440", nome: "Lona 440g", un: "m²", qtd: 64, min: 30 },
+  { id: "vinil", nome: "Vinil adesivo branco", un: "m²", qtd: 12, min: 20 },
+  { id: "manta", nome: "Manta magnética 0,3 mm", un: "m²", qtd: 18, min: 10 },
+  { id: "bastao", nome: "Kit bastão e cordão", un: "kits", qtd: 25, min: 10 },
+  { id: "windbase", nome: "Base e haste de wind banner", un: "kits", qtd: 3, min: 4 },
+  { id: "plastif", nome: "Bobina de plastificação", un: "rolos", qtd: 6, min: 2 },
+  { id: "tinta", nome: "Tinta eco-solvente (jogo CMYK)", un: "jogos", qtd: 2, min: 1 }
+];
+window.MOVS_SEED = [
+  { hora: "Hoje 08:15", item: "Couché 115g (SRA3)", qtd: -680, obs: "Pedido #1286" },
+  { hora: "Ontem 16:40", item: "Lona 440g", qtd: 50, obs: "Entrada: fornecedor" },
+  { hora: "Ontem 10:02", item: "Vinil adesivo branco", qtd: -8, obs: "Pedido #1285" }
+];
+
+/* Agenda: dia relativo a hoje (0 = hoje) */
+window.AGENDA_SEED = [
+  { d: 0, h: "10:00", tipo: "Retirada", titulo: "Hamburgueria Brasa retira cardápios", ref: "#1284" },
+  { d: 0, h: "15:30", tipo: "Produção", titulo: "Imprimir cartões Studio Bella Nails", ref: "#1286" },
+  { d: 1, h: "09:00", tipo: "Instalação", titulo: "Protetor de graxa na Auto Peças Vila Nova", ref: "#1285" },
+  { d: 1, h: "14:00", tipo: "Visita técnica", titulo: "Medir fachada, Mercadinho Bom Preço", ref: "" },
+  { d: 2, h: "11:00", tipo: "Entrega", titulo: "Panfletos da Padaria Pão Nosso", ref: "#1287" },
+  { d: 4, h: "16:00", tipo: "Produção", titulo: "Folhinhas 2027, lote de clientes", ref: "" }
 ];
 
 /* Pedidos de exemplo para o painel */

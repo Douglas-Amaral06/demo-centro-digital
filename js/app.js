@@ -29,6 +29,8 @@
     door: '<svg width="130" height="116" viewBox="0 0 130 116"><rect x="18" y="12" width="94" height="92" fill="#c9c5bb"/><g stroke="#a9a497" stroke-width="2"><path d="M18 24h94M18 36h94M18 48h94M18 60h94M18 72h94M18 84h94M18 96h94"/></g><rect x="18" y="58" width="94" height="40" fill="#e8681a"/><rect x="30" y="68" width="50" height="7" rx="2" fill="#fff"/><rect x="30" y="81" width="34" height="4" rx="2" fill="#fff" opacity=".8"/></svg>',
     banner: '<svg width="110" height="134" viewBox="0 0 110 134"><rect x="24" y="8" width="62" height="5" rx="2" fill="#6b6f78"/><rect x="27" y="13" width="56" height="98" fill="#fff" stroke="#d9d4c8"/><rect x="27" y="13" width="56" height="58" fill="#0e1014"/><path d="M40 60l15-26 15 26z" fill="#f2b705"/><rect x="35" y="80" width="40" height="6" rx="2" fill="#0e1014"/><rect x="39" y="92" width="32" height="4" rx="2" fill="#a9a497"/><rect x="35" y="111" width="40" height="8" rx="2" fill="#6b6f78"/></svg>',
     wind: '<svg width="100" height="134" viewBox="0 0 100 134"><rect x="30" y="10" width="3" height="112" fill="#6b6f78"/><path d="M33 12c30 4 40 30 34 60-4 18-14 30-34 36z" fill="#1f5fd1"/><path d="M33 40c16 2 22 14 20 30-2 10-8 18-20 22z" fill="#fff" opacity=".25"/><ellipse cx="31" cy="124" rx="18" ry="4" fill="#6b6f78"/></svg>',
+    facade: '<svg width="140" height="116" viewBox="0 0 140 116"><rect x="14" y="40" width="112" height="66" fill="#fff" stroke="#d9d4c8"/><rect x="10" y="18" width="120" height="26" rx="2" fill="#0e1014"/><rect x="24" y="27" width="56" height="8" rx="2" fill="#f2b705"/><circle cx="112" cy="31" r="7" fill="#d1287a"/><rect x="26" y="54" width="40" height="52" fill="#c9c5bb"/><rect x="76" y="54" width="38" height="30" fill="#1f5fd1" opacity=".85"/></svg>',
+    box: '<svg width="130" height="116" viewBox="0 0 130 116"><path d="M65 14l44 20v50l-44 20-44-20V34z" fill="#fff" stroke="#d9d4c8"/><path d="M21 34l44 20 44-20M65 54v50" stroke="#d9d4c8" fill="none"/><path d="M21 34l44 20v50l-44-20z" fill="#3a9a3e" opacity=".85"/><rect x="74" y="62" width="26" height="6" rx="2" fill="#0e1014" transform="skewY(-24) translate(0 40)"/></svg>',
     easel: '<svg width="120" height="130" viewBox="0 0 120 130"><path d="M30 120L50 14M90 120L70 14" stroke="#6b6f78" stroke-width="4"/><rect x="34" y="18" width="52" height="78" fill="#fff" stroke="#d9d4c8"/><rect x="34" y="18" width="52" height="36" fill="#d1287a"/><rect x="42" y="62" width="36" height="6" rx="2" fill="#0e1014"/><rect x="42" y="74" width="26" height="4" rx="2" fill="#a9a497"/></svg>'
   };
 
@@ -41,6 +43,9 @@
     prods: store.get("cd_prods_v3", clone(window.SEED)),
     pedidos: store.get("cd_pedidos_v3", clone(window.PEDIDOS_SEED)),
     cart: store.get("cd_cart_v3", []),        // {pid, faixa, acab}
+    estoque: store.get("cd_estoque_v3", clone(window.ESTOQUE_SEED)),
+    movs: store.get("cd_movs_v3", clone(window.MOVS_SEED)),
+    agenda: store.get("cd_agenda_v3", clone(window.AGENDA_SEED)),
     cat: "Todos",
     tab: "pedidos",
     changed: null,
@@ -48,7 +53,9 @@
     entrega: "Retirar na gráfica",
     arte: "Já tenho a arte"
   };
-  const save = () => { store.set("cd_prods_v3", state.prods); store.set("cd_pedidos_v3", state.pedidos); store.set("cd_cart_v3", state.cart); };
+  const save = () => { store.set("cd_prods_v3", state.prods); store.set("cd_pedidos_v3", state.pedidos); store.set("cd_cart_v3", state.cart); store.set("cd_estoque_v3", state.estoque); store.set("cd_movs_v3", state.movs); store.set("cd_agenda_v3", state.agenda); };
+  const qtdLabel = (p, f) => p.consulta ? "Quantidade a combinar" : num(f[0]) + " un.";
+  const valLabel = (p, f) => p.consulta ? "a orçar" : brl(f[1]);
   const cats = () => [...new Set(state.prods.map(p => p.cat))];
   const prod = id => state.prods.find(p => p.id === id);
   const lineTotal = l => { const p = prod(l.pid); return p && p.faixas[l.faixa] ? p.faixas[l.faixa][1] : 0; };
@@ -75,7 +82,7 @@
     const nome = v("#oName") || (sample ? "Hamburgueria Brasa" : "");
     const prazo = v("#oPrazo") || (sample ? "Até sexta-feira" : "");
     const obs = v("#oObs") || (sample ? "Logo em anexo, cores da marca" : "");
-    const linhas = cart.map((l, k) => { const p = prod(l.pid); const f = p.faixas[l.faixa]; return `${k + 1}. ${p.nome}: ${num(f[0])} un., ${l.acab} (${brl(f[1])})`; });
+    const linhas = cart.map((l, k) => { const p = prod(l.pid); const f = p.faixas[l.faixa]; return p.consulta ? `${k + 1}. ${p.nome}: ${l.acab} (a orçar)` : `${k + 1}. ${p.nome}: ${num(f[0])} un., ${l.acab} (${brl(f[1])})`; });
     const tot = cart.reduce((s, l) => s + lineTotal(l), 0);
     const n = 1288 + state.pedidos.filter(p => p.n > 1287).length;
     let m = `*Orçamento #${n}*\n${C.empresa}\n\n*Cliente:* ${nome}\n\n*Itens*\n${linhas.join("\n")}\n\n*Total estimado: ${brl(tot)}*\n\n*Arte:* ${state.arte}\n*Entrega:* ${state.entrega}`;
@@ -93,7 +100,7 @@
       <div>
         <p class="eyebrow">Sistema sob medida para a Gráfica Centro Digital</p>
         <h1>O cliente monta o orçamento sozinho e ele chega <em>pronto no seu WhatsApp.</em></h1>
-        <p class="lead">Catálogo com preço por quantidade, pedido organizado com acabamento e arte, e um painel para acompanhar cada trabalho do orçamento até a entrega. Menos tempo respondendo "quanto custa", mais tempo produzindo.</p>
+        <p class="lead">Todos os produtos da gráfica com preço por quantidade, orçamento organizado com acabamento e arte, agenda da semana e controle de estoque de materiais. Menos tempo respondendo "quanto custa", mais tempo produzindo.</p>
         <div class="actions">
           <a class="btn primary" href="#catalogo">Ver o catálogo ${I.arrow}</a>
           <a class="btn line" href="#painel">Ver o painel da gráfica</a>
@@ -107,8 +114,8 @@
     <div class="steps-home">
       <a href="#catalogo"><span>Passo 1</span><h3>Catálogo com preço</h3><p>O cliente escolhe produto, quantidade e acabamento e vê o valor na hora.</p></a>
       <a href="#orcamento"><span>Passo 2</span><h3>Orçamento organizado</h3><p>Vários itens, arte, prazo e entrega numa mensagem só.</p></a>
-      <a href="#painel"><span>Passo 3</span><h3>Painel de pedidos</h3><p>Do orçamento à entrega, sem perder nenhum trabalho.</p></a>
-      <a href="#painel/precos"><span>Passo 4</span><h3>Preços em segundos</h3><p>Papel subiu? Atualiza a tabela e o catálogo muda na hora.</p></a>
+      <a href="#painel/agenda"><span>Passo 3</span><h3>Pedidos e agenda</h3><p>Do orçamento à entrega, com produção, retiradas e instalações na semana.</p></a>
+      <a href="#painel/estoque"><span>Passo 4</span><h3>Estoque e preços</h3><p>Aviso de papel e lona acabando, e tabela de preços atualizada em segundos.</p></a>
     </div>
     <div class="upsell">
       <div>
@@ -146,11 +153,11 @@
       <div class="prod-b">
         <h3>${esc(p.nome)}</h3>
         <p class="desc">${esc(p.desc)}</p>
-        <label class="lbl sm">Quantidade</label>
-        <select class="inp" data-faixa>${p.faixas.map((f, k) => `<option value="${k}">${num(f[0])} un.</option>`).join("")}</select>
-        <label class="lbl sm">Acabamento</label>
+        ${p.consulta ? '<input type="hidden" data-faixa value="0">' : `<label class="lbl sm">Quantidade</label>
+        <select class="inp" data-faixa>${p.faixas.map((f, k) => `<option value="${k}">${num(f[0])} un.</option>`).join("")}</select>`}
+        <label class="lbl sm">${p.consulta ? "O que você precisa" : "Acabamento"}</label>
         <select class="inp" data-acab>${p.acab.map(a => `<option>${esc(a)}</option>`).join("")}</select>
-        <div class="price-row"><div><b class="pval">${brl(f0[1])}</b><small class="punit">${brl(f0[1] / f0[0])} por unidade</small></div>
+        <div class="price-row"><div>${p.consulta ? '<b class="pval">Sob consulta</b><small class="punit">Orçamento em até 1 dia útil</small>' : `<b class="pval">${brl(f0[1])}</b><small class="punit">${brl(f0[1] / f0[0])} por unidade</small>`}</div>
         <button class="btn primary sm" data-add ${p.on ? "" : "disabled"}>${I.plus} Orçamento</button></div>
       </div>
     </article>`;
@@ -164,7 +171,7 @@
       <p class="eyebrow">Seu orçamento</p>
       <h2>${has ? "Confira os itens e envie." : "Nenhum item ainda."}</h2>
       ${has ? `<div class="panel olist">${state.cart.map((l, k) => { const p = prod(l.pid), f = p.faixas[l.faixa]; return `
-        <div class="oline"><div class="oart">${ART[p.art]}</div><div class="nm"><b>${esc(p.nome)}</b><small>${num(f[0])} un. · ${esc(l.acab)}</small></div><b class="pv">${brl(f[1])}</b><button class="del" data-rm="${k}" aria-label="Remover">${I.trash}</button></div>`; }).join("")}
+        <div class="oline"><div class="oart">${ART[p.art]}</div><div class="nm"><b>${esc(p.nome)}</b><small>${qtdLabel(p, f)} · ${esc(l.acab)}</small></div><b class="pv">${valLabel(p, f)}</b><button class="del" data-rm="${k}" aria-label="Remover">${I.trash}</button></div>`; }).join("")}
         <div class="ototal"><span>Total estimado</span><b>${brl(cartTotal())}</b></div></div>
       <a class="btn line sm" href="#catalogo" style="margin-top:12px">${I.plus} Adicionar outro produto</a>
       <label class="lbl" for="oName">Nome ou empresa</label><input class="inp" id="oName" placeholder="Ex.: Hamburgueria Brasa">
@@ -194,15 +201,63 @@
     <div class="adm-h">
       <div>
         <p class="eyebrow">Painel da gráfica</p>
-        <h2>${tab === "precos" ? "Papel subiu? Atualize em cinco segundos." : "Cada trabalho no seu lugar."}</h2>
-        <p class="lead" style="margin-top:8px">${tab === "precos" ? "Clique no valor, digite e pronto. O catálogo muda na hora. Produto em falta, desligue a chave." : "Orçamentos que chegam pelo catálogo entram aqui. Um toque muda a etapa."}</p>
+        <h2>${H[tab][0]}</h2>
+        <p class="lead" style="margin-top:8px">${H[tab][1]}</p>
       </div>
       <span class="saved ${state.savedAt ? "ok" : ""}" id="saved">${state.savedAt ? I.check + " Salvo às " + state.savedAt : ""}</span>
     </div>
-    <div class="tabs"><a href="#painel" class="${tab === "pedidos" ? "on" : ""}">Pedidos</a><a href="#painel/precos" class="${tab === "precos" ? "on" : ""}">Produtos e preços</a></div>
-    ${tab === "pedidos" ? kanban() : precos()}
+    <div class="tabs">${Object.keys(H).map(k => `<a href="#painel/${k}" class="${tab === k ? "on" : ""}">${H[k][2]}${k === "estoque" && low() ? ` <span class="nbadge red">${low()}</span>` : ""}</a>`).join("")}</div>
+    ${({ pedidos: kanban, agenda, estoque, precos })[tab]()}
   </div></section>`;
   };
+
+  const H = {
+    pedidos: ["Cada trabalho no seu lugar.", "Orçamentos que chegam pelo catálogo entram aqui. Um toque muda a etapa.", "Pedidos"],
+    agenda: ["A semana da gráfica num lugar só.", "Produção, retiradas, entregas, instalações e visitas técnicas. Nada de compromisso anotado em papel solto.", "Agenda"],
+    estoque: ["Saiba o que está acabando antes de faltar.", "Entrada e saída de papel, lona, vinil e acessórios, com aviso de estoque mínimo e histórico.", "Estoque"],
+    precos: ["Papel subiu? Atualize em cinco segundos.", "Clique no valor, digite e pronto. O catálogo muda na hora. Produto em falta, desligue a chave.", "Produtos e preços"]
+  };
+  const low = () => state.estoque.filter(e => e.qtd <= e.min).length;
+  const DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+  const TIPOS = ["Produção", "Retirada", "Entrega", "Instalação", "Visita técnica"];
+
+  function agenda() {
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    const days = Array.from({ length: 7 }, (_, d) => { const dt = new Date(hoje); dt.setDate(hoje.getDate() + d); return { d, dt }; });
+    return `
+    <div class="agenda">${days.map(({ d, dt }) => {
+      const ev = state.agenda.filter(e => e.d === d).sort((a, b) => a.h.localeCompare(b.h));
+      return `<div class="day ${d === 0 ? "today" : ""}"><h4>${d === 0 ? "Hoje" : d === 1 ? "Amanhã" : DIAS[dt.getDay()]}<span>${dt.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</span></h4>
+        ${ev.map(e => `<div class="ev t${TIPOS.indexOf(e.tipo)}"><small>${esc(e.h)} · ${esc(e.tipo)}</small><b>${esc(e.titulo)}</b>${e.ref ? `<em>Pedido ${esc(e.ref)}</em>` : ""}</div>`).join("") || '<p class="empty">Livre</p>'}
+      </div>`;
+    }).join("")}</div>
+    <form class="panel newev" id="evForm">
+      <h4>Novo compromisso</h4>
+      <div class="evgrid">
+        <label><span class="lbl sm">Dia</span><select class="inp" name="d">${days.map(({ d, dt }) => `<option value="${d}">${d === 0 ? "Hoje" : d === 1 ? "Amanhã" : DIAS[dt.getDay()]} ${dt.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</option>`).join("")}</select></label>
+        <label><span class="lbl sm">Horário</span><input class="inp" name="h" type="time" value="10:00" required></label>
+        <label><span class="lbl sm">Tipo</span><select class="inp" name="tipo">${TIPOS.map(t => `<option>${t}</option>`).join("")}</select></label>
+        <label class="wide"><span class="lbl sm">Descrição</span><input class="inp" name="titulo" placeholder="Ex.: Instalar adesivo na vitrine da loja X" required></label>
+      </div>
+      <button class="btn primary sm" style="margin-top:12px">${I.plus} Agendar</button>
+    </form>`;
+  }
+
+  function estoque() {
+    return `
+    <div class="panel">
+      <div class="erow head"><span>Material</span><span>Em estoque</span><span>Mínimo</span><span>Movimentar</span></div>
+      ${state.estoque.map(e => { const pct = Math.min(100, Math.round(e.qtd / (e.min * 2) * 100)), baixo = e.qtd <= e.min; return `
+      <div class="erow ${baixo ? "low" : ""} ${e.id === state.changed ? "hit" : ""}" data-e="${e.id}">
+        <div><b>${esc(e.nome)}</b>${baixo ? '<span class="alert">Repor</span>' : ""}</div>
+        <div><b class="eq">${num(e.qtd)}</b> <small>${esc(e.un)}</small><i class="bar"><i style="width:${pct}%"></i></i></div>
+        <div><small>${num(e.min)} ${esc(e.un)}</small></div>
+        <div class="emov"><input class="inp" type="number" min="1" value="${e.un === "folhas" ? 500 : 1}" aria-label="Quantidade"><button class="btn sm line" data-mv="-1">Saída</button><button class="btn sm primary" data-mv="1">Entrada</button></div>
+      </div>`; }).join("")}
+    </div>
+    <h4 style="margin:22px 0 10px">Últimas movimentações</h4>
+    <div class="panel movs">${state.movs.slice(0, 8).map(m => `<div class="mov"><small>${esc(m.hora)}</small><span>${esc(m.item)}</span><b class="${m.qtd < 0 ? "neg" : "pos"}">${m.qtd > 0 ? "+" : ""}${num(m.qtd)}</b><small>${esc(m.obs)}</small></div>`).join("")}</div>`;
+  }
 
   function kanban() {
     const S = window.STATUS;
@@ -234,7 +289,7 @@
       <div class="prow ${p.id === state.changed ? "hit" : ""}" data-id="${p.id}">
         <div class="pthumb">${ART[p.art]}</div>
         <div class="pinfo"><b>${esc(p.nome)}</b><small>${esc(p.cat)}</small></div>
-        <div class="tiers">${p.faixas.map((f, k) => `<label class="money"><span>${num(f[0])} un.</span><input inputmode="decimal" data-k="${k}" value="${f[1].toFixed(2).replace(".", ",")}" aria-label="${esc(p.nome)} ${f[0]} unidades"></label>`).join("")}</div>
+        <div class="tiers">${p.consulta ? '<span class="tiny" style="margin:0">Sob consulta: o cliente pede e a gráfica responde com o valor.</span>' : p.faixas.map((f, k) => `<label class="money"><span>${num(f[0])} un.</span><input inputmode="decimal" data-k="${k}" value="${f[1].toFixed(2).replace(".", ",")}" aria-label="${esc(p.nome)} ${f[0]} unidades"></label>`).join("")}</div>
         <button class="switch ${p.on ? "on" : ""}" data-sw role="switch" aria-checked="${p.on}" aria-label="Produto disponível"></button>
       </div>`).join("")}
     </div>
@@ -279,7 +334,7 @@
       if (!$("#oName").value.trim()) { $("#oName").focus(); return toast("Informe seu nome ou empresa"); }
       const msg = buildMsg(false);
       const n = Math.max(...state.pedidos.map(p => p.n)) + 1;
-      state.pedidos.unshift({ n, cliente: $("#oName").value.trim(), itens: state.cart.map(l => `${num(prod(l.pid).faixas[l.faixa][0])} ${prod(l.pid).nome.toLowerCase()}`).join(", "), total: cartTotal(), status: 0, hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) });
+      state.pedidos.unshift({ n, cliente: $("#oName").value.trim(), itens: state.cart.map(l => { const p = prod(l.pid); return p.consulta ? `${p.nome.toLowerCase()} (${l.acab.toLowerCase()})` : `${num(p.faixas[l.faixa][0])} ${p.nome.toLowerCase()}`; }).join(", "), total: cartTotal(), status: 0, hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) });
       state.changed = n; state.cart = []; save(); badge();
       window.open(`https://wa.me/${C.whats}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
       toast("Orçamento enviado. Ele também entrou no painel.");
@@ -297,7 +352,19 @@
       if (nx) { const p = state.pedidos.find(x => x.n == nx.dataset.next); p.status++; state.changed = p.n; save(); render(); toast(`Pedido #${p.n}: ${window.STATUS[p.status].toLowerCase()}`); return; }
       const sw = e.target.closest("[data-sw]");
       if (sw) { const p = prod(sw.closest(".prow").dataset.id); p.on = !p.on; state.changed = p.id; save(); cleanCart(); badge(); sw.classList.toggle("on", p.on); stamp(); toast(p.on ? `${p.nome} voltou ao catálogo` : `${p.nome} marcado como indisponível`); return; }
-      if (e.target.closest("#reset")) { state.prods = clone(window.SEED); state.pedidos = clone(window.PEDIDOS_SEED); state.cart = []; state.changed = null; state.savedAt = null; save(); badge(); render(); toast("Exemplo restaurado"); }
+      const mv = e.target.closest("[data-mv]");
+      if (mv) {
+        const row = mv.closest(".erow"), it = state.estoque.find(x => x.id === row.dataset.e);
+        const q = Math.abs(parseInt($("input", row).value, 10)) || 0; if (!q) return toast("Informe a quantidade");
+        const delta = q * +mv.dataset.mv;
+        if (it.qtd + delta < 0) return toast("Estoque insuficiente");
+        it.qtd += delta; state.changed = it.id;
+        state.movs.unshift({ hora: "Hoje " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), item: it.nome, qtd: delta, obs: delta > 0 ? "Entrada manual" : "Saída manual" });
+        save(); render(); stamp();
+        toast(it.qtd <= it.min ? `${it.nome} abaixo do mínimo. Hora de repor.` : `${it.nome}: ${num(it.qtd)} ${it.un}`);
+        return;
+      }
+      if (e.target.closest("#reset")) { state.estoque = clone(window.ESTOQUE_SEED); state.movs = clone(window.MOVS_SEED); state.agenda = clone(window.AGENDA_SEED); state.prods = clone(window.SEED); state.pedidos = clone(window.PEDIDOS_SEED); state.cart = []; state.changed = null; state.savedAt = null; save(); badge(); render(); toast("Exemplo restaurado"); }
     });
     app.addEventListener("change", e => {
       if (!e.target.matches("[data-k]")) return;
@@ -310,12 +377,19 @@
       toast(`${p.nome}, ${num(p.faixas[k][0])} un.: ${brl(p.faixas[k][1])}`);
     });
     app.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-k]")) e.target.blur(); });
+    const f = $("#evForm");
+    if (f) f.addEventListener("submit", e => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(f));
+      state.agenda.push({ d: +d.d, h: d.h, tipo: d.tipo, titulo: d.titulo.trim(), ref: "" });
+      save(); render(); toast("Compromisso agendado");
+    });
   };
 
   /* ---------- roteador ---------- */
   function parse() {
     const [v, sub] = decodeURIComponent(location.hash.slice(1)).split("/");
-    if (v === "painel") state.tab = sub === "precos" ? "precos" : "pedidos";
+    if (v === "painel") state.tab = H[sub] ? sub : "pedidos";
     if (v === "catalogo" && sub) state.cat = sub;
     return views[v] ? v : "inicio";
   }
